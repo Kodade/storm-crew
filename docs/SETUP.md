@@ -37,3 +37,11 @@ The generated `.mcp.json` is ignored by Git.
 ## Mac graphics
 
 Epic lists Lumen's software mode as working on M1 and later. Nanite and virtual shadow maps are beta on M2. Hardware ray tracing and MegaLights are experimental. Build M1 on software Lumen.
+
+## Build the Mac app
+
+```bash
+"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/StormCrew.uproject" -platform=Mac -clientconfig=Shipping -build -cook -stage -pak -iostore -package -archive -archivedirectory="$HOME/storm-crew-builds/Shipping" -nop4 -utf8output -unattended
+```
+
+On the Studio the first build took under three minutes, and later ones take about one. The app is signed to run on our own machines only. Delete the old app from the archive folder first: Unreal copies over the top of it, and that breaks the signature. `Config/DefaultGameUserSettings.ini` sets its picture quality.

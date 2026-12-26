@@ -6,6 +6,21 @@ This is a starting design. Keith decides what stays.
 
 You start in the dark with rain on your hard hat and a flashlight. You finish by looking back at a street full of lit porches. Everything else supports that moment.
 
+## Tone
+
+Serious work, funny people.
+
+- **The storm and the electricity are serious.** The dark, the wind and a live line should feel dangerous. Nobody jokes while you are testing a line.
+- **The people are funny.** Neighbors, the dispatcher and your partner talk like people who have been through too many hurricanes. The jokes come from who they are and what the storm left behind.
+- **Never make fun of someone's loss.** A house with its roof gone is quiet.
+- **Let the two meet.** A neighbor who has been heckling you all night goes silent when the street lights up.
+
+Example lines, to set the voice:
+
+- Neighbor in a lawn chair, in the rain: "Take your time. I've only got forty pounds of shrimp in that freezer."
+- Dispatcher: "Caller says there's a boat in his pool. He'd like it noted that he does not own a boat."
+- Partner, handing you the tester: "It's hot until you prove it's dead. Test it."
+
 ## One job
 
 1. **Find it.** Follow the line and work out why the street is dark.
@@ -43,5 +58,4 @@ Dry-in, restoration and rescue could each become a new way to work the same town
 ## Questions for Keith
 
 - What do players usually get wrong about this work?
-- Is the tone serious, funny or both?
 - Is the town invented or based on a real place?

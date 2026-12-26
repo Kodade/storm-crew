@@ -2,5 +2,11 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "Games",
-	"Description": "Hurricane season line crew. Bring the power back, one street at a time."
+	"Description": "Hurricane season line crew. Bring the power back, one street at a time.",
+	"Plugins": [
+		{
+			"Name": "AndroidFileServer",
+			"Enabled": false
+		}
+	]
 }

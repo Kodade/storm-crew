@@ -4,7 +4,7 @@ A free first-person game in Unreal Engine 5.9. The player is on a line crew rest
 
 ## Status
 
-Skeleton, 2026-12-26. The project files were written by hand and have not been opened in Unreal yet. M1 is next: one street, one switch.
+Skeleton, 2026-12-26. The project opens in Unreal 5.9.0 on the Studio, and there are no levels yet. M1 is next: one street, one switch.
 
 ## Commands
 

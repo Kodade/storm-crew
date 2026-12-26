@@ -10,21 +10,26 @@ Build on the Studio (M2 Max, 64 GB). The Air has 24 GB. Epic lists 16 GB as the 
 
 ## Xcode
 
-Neither Mac is ready to compile C++ for Unreal 5.9. Checked 2026-12-26:
+Unreal needs Xcode on a Mac even though this project has no C++. The editor quits at startup until Apple's license is accepted. Checked on the Studio 2026-12-26 with Xcode 27.3 from the App Store:
 
-| Machine | Xcode |
-|---|---|
-| Studio | Not installed, command line tools only |
-| Air | 27.3 |
+```bash
+sudo xcodebuild -license                         # read and accept Apple's license
+sudo xcodebuild -runFirstLaunch
+xcodebuild -downloadComponent MetalToolchain     # Apple's graphics compiler, about 840 MB
+```
 
-Epic's [Mac requirements](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine) recommend Xcode 26.1.1 and say 26.4 does not work. They do not mention 27. They also do not say whether a project without C++ needs Xcode, so try opening this one first. If Unreal asks for it, install 26.1.1 on the Studio.
+Epic's [Mac requirements](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine) recommend 26.1.1 and say 26.4 does not work. They do not mention 27, but Unreal's own version file (`Engine/Config/Apple/Apple_SDK.json`) allows up to 27.9. Opening the project works on 27.3. Compiling C++ has not been tried.
+
+The first open took about four minutes while macOS checked the new files. After that it took about 20 seconds.
 
 ## Connect an agent
 
-The Unreal MCP server is [experimental](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor). Epic does not say whether it works on a Mac.
+Unreal MCP lets an agent such as Claude work in the open editor. It is [experimental](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), and it works on the Studio. On 5.9.0 it started with the editor at `http://127.0.0.1:8000/mcp`, reachable only from the same machine, with no settings changed.
 
-1. In Unreal, open **Edit > Plugins** and check that **Unreal MCP** and **All Toolsets** are on. Restart if asked.
-2. Open **Edit > Editor Preferences > Agentic Workflows > Model Context Protocol** and click **Generate Client Config**.
+**Before using it, turn off model training in the agent's account.** Unreal's license (section 6(e)) covers the data this connection sends, and makes you responsible for keeping it out of AI training. For Claude, that is [Privacy settings](https://claude.ai/settings/data-privacy-controls).
+
+1. Open the project in Unreal.
+2. In **Edit > Editor Preferences > Agentic Workflows > Model Context Protocol**, click **Generate Client Config**.
 3. Start `claude` from the repo folder on the same machine.
 
 The generated `.mcp.json` is ignored by Git.

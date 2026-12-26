@@ -2,7 +2,9 @@
 
 A hurricane just passed and the whole town is dark. You're on the line crew. Clear the limbs, fix the lines, throw the switch and bring the lights back, one street at a time.
 
-Storm Crew is a free game built in Unreal Engine 5.9. There is nothing to play yet. The first goal is one dark, rainy street and one switch that brings its lights back.
+Storm Crew is a free game built in Unreal Engine 5.9. So far it has one dark, rainy street and one switch that brings its lights back.
+
+![The street with the power back on, seen from the switch](docs/images/m1-lit.jpg)
 
 - [How the game works](docs/GAME.md)
 - [Build plan](docs/PLAN.md)

@@ -37,7 +37,7 @@ Each milestone is one GitHub issue and one PR.
 
 ## Checks
 
-`scripts/accept.sh` checks the project file, settings, file storage and doc links. It cannot tell whether the game runs. Until automated Unreal tests arrive in M2, open the project and play the level before every merge that touches `Content/` or `Config/`.
+`scripts/accept.sh` checks the project file, settings, file storage and doc links. It cannot tell whether the game runs. With the project open in Unreal, `python3 tools/unreal/play.py` plays the street and checks the switch. Run it, and look at the level yourself, before every merge that touches `Content/` or `Config/`.
 
 ## Open questions
 

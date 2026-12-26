@@ -17,3 +17,6 @@ Content/Fab/
 
 .DS_Store
 .env
+
+# Python leftovers from tools/unreal
+__pycache__/

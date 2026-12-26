@@ -4,7 +4,7 @@ A free first-person game in Unreal Engine 5.9. The player is on a line crew rest
 
 ## Status
 
-Skeleton, 2026-12-26. The project opens in Unreal 5.9.0 on the Studio, and there are no levels yet. M1 is next: one street, one switch.
+M1 is built, 2026-12-26: `L_FirstStreet` is one dark, wet street with one switch that brings the lights back house by house. **Keith decides whether it is worth going on to M2.** The scripts that made the art are in `tools/unreal/`; read the README there before running one, because they overwrite hand edits.
 
 ## Commands
 

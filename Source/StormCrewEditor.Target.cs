@@ -1,10 +1,10 @@
 using UnrealBuildTool;
 
-public class StormCrewEditor EditorTarget : TargetRules
+public class StormCrewEditorTarget : TargetRules
 {
-	public StormCrewEditor EditorTarget(TargetInfo Target) : base(Target)
+	public StormCrewEditorTarget(TargetInfo Target) : base(Target)
 	{
-		Type = TargetType.;
+		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 		ExtraModuleNames.Add("StormCrew");

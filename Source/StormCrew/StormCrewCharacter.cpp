@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GridPart.h"
+#include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 
 void AStormCrewCharacter::BeginPlay()
@@ -16,10 +17,11 @@ void AStormCrewCharacter::BeginPlay()
 void AStormCrewCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	AGridPart* Now = FindWhatIsLookedAt();
-	if (Now == LookedAt) return;
-	LookedAt = Now;
-	ShowPrompt(Now ? Now->Prompt : FText::GetEmpty());
+	LookedAt = FindWhatIsLookedAt();
+	const FText Prompt = LookedAt ? LookedAt->GetPrompt() : FText::GetEmpty();
+	if (Prompt.EqualTo(PromptOnScreen)) return;
+	PromptOnScreen = Prompt;
+	ShowPrompt(Prompt);
 }
 
 AGridPart* AStormCrewCharacter::FindWhatIsLookedAt() const
@@ -50,26 +52,25 @@ void AStormCrewCharacter::Shock(bool bFromGenerator)
 	{
 		PC->PlayerCameraManager->StartCameraFade(1.f, 0.f, 3.f, FLinearColor::Black);
 	}
+	UGameplayStatics::PlaySound2D(this, ShockSound);
 	Say(bFromGenerator ? SaysAfterGeneratorShock : SaysAfterShock);
 }
 
 void AStormCrewCharacter::Say(const FText& Line)
 {
 	if (Line.IsEmpty()) return;
-	Waiting.Add(Line);
-	if (!GetWorldTimerManager().IsTimerActive(LineTimer)) NextLine();
+	Waiting = Line;
+	FTimerManager& Timers = GetWorldTimerManager();
+	if (!Timers.IsTimerActive(LineTimer)) NextLine();
+	else if (Timers.GetTimerRemaining(LineTimer) > 1.f) Timers.SetTimer(LineTimer, this, &AStormCrewCharacter::NextLine, 1.f, false);
 }
 
 void AStormCrewCharacter::NextLine()
 {
-	if (Waiting.IsEmpty())
-	{
-		ShowLine(FText::GetEmpty());
-		return;
-	}
-	const FText Line = Waiting[0];
-	Waiting.RemoveAt(0);
+	const FText Line = Waiting;
+	Waiting = FText::GetEmpty();
 	ShowLine(Line);
+	if (Line.IsEmpty()) return;
 	const float ReadingTime = FMath::Max(3.5f, Line.ToString().Len() * 0.065f);
 	GetWorldTimerManager().SetTimer(LineTimer, this, &AStormCrewCharacter::NextLine, ReadingTime, false);
 }

@@ -1,6 +1,6 @@
 # Build plan
 
-Planned 2026-12-26. No game code yet.
+Planned 2026-12-26. M0, M1 and M2 are built.
 
 ## Goal
 
@@ -33,18 +33,21 @@ Each milestone is one GitHub issue and one PR.
 | M4 | **The truck.** Drive, park and raise the bucket | M3 | A repair at the top of a pole works from the bucket |
 | M5 | **One storm night.** Several faults, a second storm band, danger and an ending | M4 | Three people finish it and at least one starts it again |
 
-**M1 decides whether this game gets built.** If throwing the switch is not satisfying, change the idea before starting M2.
+**M1 decided whether this game gets built.** Keith played it on 2026-12-27: "played a little, let's keep going looks good!"
 
 ## Checks
 
-`scripts/accept.sh` checks the project file, settings, file storage and doc links. It cannot tell whether the game runs. With the project open in Unreal, `python3 tools/unreal/play.py` plays the street and checks the switch. Run it, and look at the level yourself, before every merge that touches `Content/` or `Config/`.
+`scripts/accept.sh` checks the project file, settings, file storage and doc links, and tests the power rules. It cannot tell whether the game runs. With the project open in Unreal, `python3 tools/unreal/play.py` plays the street, including the mistakes, and checks what happens. Run it, and look at the level yourself, before every merge that touches `Content/` or `Config/`.
 
 ## Open questions
 
 - **Windows players.** Most people play on Windows, and there is no Windows machine set up for this. Find out before M5 how to build and test there.
-- **Blueprints or C++.** M1 should need no C++. Decide at M2, when the grid rules need tests.
-- **Unreal 6.** Check what Epic says about moving 5.9 projects before M2.
 - **Licence and public release.** The repo is private until Keith chooses.
+
+## Decided
+
+- **C++ for the rules, Blueprints for looks** (M2, 2026-12-27). The power rules are plain C++ with no Unreal in them, so they are tested in a second and can move to another engine version. Blueprints play the sounds, lights and movement.
+- **Stay on Unreal 5.9.** Epic [reportedly](https://gamedev.net/news/unreal-engine-6-wont-include-blueprints-or-actor-gameplay-framework-r7329/) plans to drop Blueprints and Actors in Unreal 6 and expects AI tools to convert projects. Reports disagree on what happens to C++, and there is no release date. [Epic's post](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6) could not be opened by an agent, so read it before planning any move.
 
 ## Research behind this
 

@@ -33,7 +33,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Player")
 	void UseWhatIsLookedAt();
 
-	/** Lines wait their turn, so two people never talk at once. */
+	/** Played when the player is shocked. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	TObjectPtr<class USoundBase> ShockSound;
+
+	/** The newest line wins. The one on screen gets a moment to finish, and older ones are dropped. */
 	void Say(const FText& Line);
 
 	void Shock(bool bFromGenerator);
@@ -50,7 +54,8 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	TArray<FText> Waiting;
+	FText Waiting;
+	FText PromptOnScreen;
 	FTimerHandle LineTimer;
 
 	AGridPart* FindWhatIsLookedAt() const;

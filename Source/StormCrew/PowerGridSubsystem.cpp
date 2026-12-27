@@ -88,6 +88,12 @@ bool UPowerGridSubsystem::IsLive(const AGridPart* Part) const
 	return N != INDEX_NONE && Rules.IsLive(N);
 }
 
+bool UPowerGridSubsystem::IsClosed(const AGridPart* Device) const
+{
+	const int N = NumberOf(Device);
+	return N != INDEX_NONE && Rules[N].bClosed;
+}
+
 bool UPowerGridSubsystem::NeedsFixing(const AGridPart* Part) const
 {
 	const int N = NumberOf(Part);

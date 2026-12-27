@@ -72,6 +72,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Player")
 	virtual bool CanUse() const;
 
+	virtual FText GetPrompt() const { return Prompt; }
+
 	UFUNCTION(BlueprintPure, Category = "Grid")
 	bool IsLit() const;
 
@@ -82,6 +84,10 @@ public:
 	/** Try to fix it. Returns false, and shocks the player, if it is live. */
 	UFUNCTION(BlueprintCallable, Category = "Grid")
 	bool TryToFix();
+
+	/** Move this from one place to another. Alpha 0 is From and 1 is To. */
+	UFUNCTION(BlueprintCallable, Category = "Player")
+	void Swing(const FTransform& From, const FTransform& To, float Alpha);
 
 	// Blueprints fill these in.
 
@@ -122,6 +128,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
 	TArray<TObjectPtr<AGridPart>> PowerOrder;
 
+	/** What the screen says when the switch is closed, so using it would open it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	FText PromptWhenClosed;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player", meta = (MultiLine = true))
 	FText SaysWhenAllLit;
 
@@ -129,6 +139,7 @@ public:
 	FText SaysWhenSomeLit;
 
 	virtual bool CanUse() const override { return !bBusy; }
+	virtual FText GetPrompt() const override;
 
 	/** Send power down the street. Returns false if it tripped straight back open. */
 	UFUNCTION(BlueprintCallable, Category = "Grid")

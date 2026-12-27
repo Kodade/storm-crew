@@ -18,6 +18,7 @@ public:
 
 	bool IsLit(const AGridPart* Part) const;
 	bool IsLive(const AGridPart* Part) const;
+	bool IsClosed(const AGridPart* Device) const;
 	bool NeedsFixing(const AGridPart* Part) const;
 	bool HasGenerator(const AGridPart* House) const;
 

@@ -4,19 +4,22 @@ A free first-person game in Unreal Engine 5.9. The player is on a line crew rest
 
 ## Status
 
-M1 is built, 2026-12-26: `L_FirstStreet` is one dark, wet street with one switch that brings the lights back house by house. **Keith decides whether it is worth going on to M2.** The scripts that made the art are in `tools/unreal/`; read the README there before running one, because they overwrite hand edits.
+M2 is built, 2026-12-27: power on `L_FirstStreet` runs from the switch through fuses, a side line and transformers to ten houses, and the storm has left six problems to find. Next is M3. The scripts that made the art are in `tools/unreal/`; read the README there before running one, because they overwrite hand edits.
 
 ## Commands
 
 ```bash
-scripts/accept.sh                    # repo checks, no Unreal needed
-git lfs lock Content/StormCrew/...   # before editing a .uasset or .umap
+scripts/accept.sh                    # repo checks and power rule tests, no Unreal needed
+git lfs lock Content/StormCrew/...   # before editing a .uasset or .umap, or Unreal cannot save it
+python3 tools/unreal/play.py         # play the street in the open editor, mistakes included
 ```
 
 Open `StormCrew.uproject` in Unreal 5.9 on the Studio. See [setup](docs/SETUP.md).
 
 ## Layout
 
+- `Source/StormCrew/PowerGridRules.h` is the only place the power rules live. It has no Unreal in it, and `tests/power_grid_test.cpp` tests it.
+- `Source/StormCrew/` holds the rest of the C++. C++ decides what happens. Blueprints decide what it looks and sounds like.
 - `Content/StormCrew/` holds everything we make.
 - `Content/Fab/` holds downloaded packs. It is ignored by Git. Never edit a pack in place. Copy what you change into `Content/StormCrew/`.
 - `Config/` holds project settings as text.
@@ -27,7 +30,8 @@ Open `StormCrew.uproject` in Unreal 5.9 on the Studio. See [setup](docs/SETUP.md
 - Explain Unreal terms when they first come up. Leave Keith able to find and change what was built.
 - Judge visuals in a running scene at the player's eye height, and save a screenshot with the PR.
 - Report the machine, resolution and frame rate with any performance claim.
-- Unreal 6 will reportedly drop Blueprints. Keep Blueprint logic small and the power-grid rules in one place.
+- Unreal 6 will reportedly drop Blueprints and Actors. Keep Blueprint logic small, and keep Unreal out of `PowerGridRules.h`.
+- Change a power rule by writing its test first.
 
 ## Out of scope for now
 

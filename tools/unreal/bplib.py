@@ -52,4 +52,5 @@ class BP:
         cdo=unreal.get_default_object(s.bp.generated_class())
         for k,v in getattr(s,"defaults",{}).items(): cdo.set_editor_property(k,v)
         if getattr(s,"defaults",{}): unreal.BlueprintEditorLibrary.compile_blueprint(s.bp)  # new copies only pick up defaults after a compile
-        EAL.save_loaded_asset(s.bp); return "\n".join(s.log)
+        assert EAL.save_loaded_asset(s.bp),f"{s.name} did not save. Lock it first: git lfs lock Content/StormCrew/Blueprints/{s.name}.uasset"
+        return "\n".join(s.log)

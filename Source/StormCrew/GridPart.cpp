@@ -32,6 +32,20 @@ bool AGridPart::TryToFix()
 	return G && G->TryToFix(this);
 }
 
+void AGridPart::Swing(const FTransform& From, const FTransform& To, float Alpha)
+{
+	// Slerp turns by the shortest route. Blending the three angles separately would wobble.
+	SetActorLocationAndRotation(
+		FMath::Lerp(From.GetLocation(), To.GetLocation(), Alpha),
+		FQuat::Slerp(From.GetRotation(), To.GetRotation(), Alpha));
+}
+
+FText AGridSwitch::GetPrompt() const
+{
+	const UPowerGridSubsystem* G = Grid(this);
+	return G && G->IsClosed(this) ? PromptWhenClosed : Prompt;
+}
+
 bool AGridSwitch::SendPower()
 {
 	UPowerGridSubsystem* G = Grid(this);

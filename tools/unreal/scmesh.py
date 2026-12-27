@@ -69,4 +69,5 @@ class Mesh:
             sm=unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm,path,o)[0]
         sm.set_editor_property("static_materials",ml)
         if collide: sm.get_editor_property("body_setup").set_editor_property("collision_trace_flag",unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-        E.save_loaded_asset(sm); return f"{path.split('/')[-1]} tris {s.ntri} slots {ids}"
+        assert E.save_loaded_asset(sm),f"{path} did not save. Lock it first with git lfs lock."
+        return f"{path.split('/')[-1]} tris {s.ntri} slots {ids}"

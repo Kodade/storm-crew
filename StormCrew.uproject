@@ -3,6 +3,13 @@
 	"EngineAssociation": "5.9",
 	"Category": "Games",
 	"Description": "Hurricane season line crew. Bring the power back, one street at a time.",
+	"Modules": [
+		{
+			"Name": "StormCrew",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
 	"Plugins": [
 		{
 			"Name": "AndroidFileServer",

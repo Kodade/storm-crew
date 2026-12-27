@@ -10,7 +10,7 @@ Build on the Studio (M2 Max, 64 GB). The Air has 24 GB. Epic lists 16 GB as the 
 
 ## Xcode
 
-Unreal needs Xcode on a Mac even though this project has no C++. The editor quits at startup until Apple's license is accepted. Checked on the Studio 2026-12-26 with Xcode 27.3 from the App Store:
+Unreal needs Xcode on a Mac. The editor quits at startup until Apple's license is accepted. Checked on the Studio 2026-12-26 with Xcode 27.3 from the App Store:
 
 ```bash
 sudo xcodebuild -license                         # read and accept Apple's license
@@ -18,13 +18,21 @@ sudo xcodebuild -runFirstLaunch
 xcodebuild -downloadComponent MetalToolchain     # Apple's graphics compiler, about 840 MB
 ```
 
-Epic's [Mac requirements](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine) recommend 26.1.1 and say 26.4 does not work. They do not mention 27, but Unreal's own version file (`Engine/Config/Apple/Apple_SDK.json`) allows up to 27.9. Opening the project works on 27.3. Compiling C++ has not been tried.
+Epic's [Mac requirements](https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine) recommend 26.1.1 and say 26.4 does not work. They do not mention 27, but Unreal's own version file (`Engine/Config/Apple/Apple_SDK.json`) allows up to 27.9. Opening the project and compiling its C++ both work on 27.3.
 
 The first open took about four minutes while macOS checked the new files. After that it took about 20 seconds.
 
+## Compile the C++
+
+Do this once after cloning, and again whenever a file in `Source/` changes. Quit Unreal first. It takes about 20 seconds on the Studio.
+
+```bash
+"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/Mac/Build.sh" StormCrewEditor Mac Development -project="$PWD/StormCrew.uproject" -waitmutex
+```
+
 ## Connect an agent
 
-Unreal MCP lets an agent such as Claude work in the open editor. It is [experimental](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), and it works on the Studio. On 5.9.0 it started with the editor at `http://127.0.0.1:8000/mcp`, reachable only from the same machine, with no settings changed.
+Unreal MCP lets an agent such as Claude work in the open editor. It is [experimental](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), and it works on the Studio. On 5.9.0 it started with the editor at `http://127.0.0.1:8000/mcp`, reachable only from the same machine, with no settings changed. If you quit Unreal and reopen it straight away, port 8000 can still be busy and the connection does not start. Wait half a minute.
 
 **Before using it, turn off model training in the agent's account.** Unreal's license (section 6(e)) covers the data this connection sends, and makes you responsible for keeping it out of AI training. For Claude, that is [Privacy settings](https://claude.ai/settings/data-privacy-controls).
 

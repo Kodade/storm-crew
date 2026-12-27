@@ -34,6 +34,21 @@ You can skip step 2 to save time. Sometimes you get away with it.
 
 Power runs from the substation to the main line, then a side line, a transformer and finally a house. Fixing a house does nothing if the line feeding it is down, so the order you work in matters. This also gives the game its difficulty: one house, then a street, then a neighborhood.
 
+The switch holds only if nothing is touching the main line. A fuse protects the line below it, so one bad side line does not take out the whole street. Touching anything live knocks you down and fixes nothing.
+
+A generator that is wired into a house pushes power back up the line, so a line can be live with the switch open.
+
+## The first street
+
+| Problem | Where | What it does |
+|---|---|---|
+| Palm on the main line | House 3's yard | Trips the switch for everyone |
+| Wire on the ground | In the road by pole 2 | House 2 stays dark, and so does the flamingo |
+| Blown fuse | Pole 3 | Houses 4 and 5 stay dark |
+| Generator wired into the house | House 4 | Makes the fuse on pole 3 live from below |
+| Blown fuse | Pole 4 | Houses 6 to 10 stay dark |
+| Trampoline on the side line | Between poles 4 and 5 | Blows the new fuse on pole 4 again |
+
 ## What goes wrong
 
 - Limbs and whole trees on the line

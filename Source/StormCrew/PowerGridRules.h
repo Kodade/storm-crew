@@ -34,15 +34,17 @@ namespace PowerGrid
 		EFault Fault = EFault::None;
 		bool bClosed = true;     // Switches and fuses only. A blown fuse is an open one.
 		bool bGenerator = false; // A home generator is running and wired into this house.
+		bool bGrounded = false;  // The crew's grounds are clamped to the far end, tying it to the earth.
 	};
 
 	// What happened after a change, so the game can show it.
 	struct FReport
 	{
-		struct FOpened { int Device; int Cause; }; // Cause is the shorted part.
+		struct FOpened { int Device; int Cause; }; // Cause is the part that was shorted or grounded.
 		std::vector<FOpened> Opened;
 		std::vector<int> Flashed;          // Loads that had power for a moment, then lost it.
 		std::vector<int> RuinedGenerators; // Still running when the real power came back.
+		std::vector<int> StalledGenerators; // Tried to run on a grounded line.
 	};
 
 	class FRules
@@ -111,6 +113,19 @@ namespace PowerGrid
 			return ERepair::Fixed;
 		}
 
+		// Clamp the line to the earth. Any power that reaches it then has somewhere to go that is
+		// not you: a generator stalls, and the fuse or switch above it opens. That is also what
+		// happens to the whole street if you forget to take them off. Returns false, and does
+		// nothing, if the line is live.
+		bool Ground(int Part)
+		{
+			if (IsLive(Part)) return false;
+			Parts[Part].bGrounded = true;
+			return true;
+		}
+
+		void Unground(int Part) { Parts[Part].bGrounded = false; }
+
 		FReport SetGenerator(int Part, bool bRunning)
 		{
 			Parts[Part].bGenerator = bRunning;
@@ -142,7 +157,16 @@ namespace PowerGrid
 			return D;
 		}
 
-		// Let shorts open whatever protects them until the grid is quiet.
+		bool TouchesGround(int Part) const
+		{
+			for (int P = 0; P < Num(); ++P)
+			{
+				if (Parts[P].bGrounded && Connected(P, Part)) return true;
+			}
+			return false;
+		}
+
+		// Let shorts and grounds open whatever protects them until the grid is quiet.
 		FReport Settle()
 		{
 			FReport Report;
@@ -151,8 +175,14 @@ namespace PowerGrid
 
 			for (int P = 0; P < Num(); ++P)
 			{
+				if (!Parts[P].bGenerator || !TouchesGround(P)) continue;
+				Parts[P].bGenerator = false;
+				Report.StalledGenerators.push_back(P);
+			}
+			for (int P = 0; P < Num(); ++P)
+			{
 				// Checked nearest the substation first, because parts are added after what feeds them.
-				if (Parts[P].Fault != EFault::Shorted || !HasPower(P)) continue;
+				if ((Parts[P].Fault != EFault::Shorted && !Parts[P].bGrounded) || !HasPower(P)) continue;
 				const int Device = ProtectedBy(P);
 				if (Device == Substation) continue;
 				Parts[Device].bClosed = false;
@@ -170,10 +200,10 @@ namespace PowerGrid
 			return Report;
 		}
 
-		// The nearest fuse or switch above a part.
+		// The nearest fuse or switch above a part. Grounds under a fuse are below that fuse.
 		int ProtectedBy(int Part) const
 		{
-			int P = Parts[Part].FedBy;
+			int P = Parts[Part].bGrounded ? Part : Parts[Part].FedBy;
 			while (P != Substation && Parts[P].Kind != EKind::Fuse && Parts[P].Kind != EKind::Switch) P = Parts[P].FedBy;
 			return P;
 		}

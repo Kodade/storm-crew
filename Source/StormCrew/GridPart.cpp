@@ -14,6 +14,13 @@ bool AGridPart::CanUse() const
 	return !bBusy && G && G->NeedsFixing(this);
 }
 
+bool AGridPart::CanTest() const
+{
+	if (bBusy) return false;
+	if (Kind == EGridKind::Fuse || Kind == EGridKind::Transformer) return true;
+	return Kind == EGridKind::Line && CanUse();
+}
+
 bool AGridPart::IsLit() const
 {
 	const UPowerGridSubsystem* G = Grid(this);

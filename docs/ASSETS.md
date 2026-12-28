@@ -32,4 +32,4 @@ Add a row before using anything we did not make.
 | Rain recording, by ezwa | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rain_(1).ogg) | Public domain | `Audio/S_Rain_Loop` | L_FirstStreet |
 | Air conditioner recording, by Ranch9613 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Resident_air-conditioned_out_door_unit.ogg) | CC0 | `Audio/S_AC_Loop` | L_FirstStreet |
 
-Everything else is ours, made by the scripts in [tools/unreal](../tools/unreal/README.md): the houses, palms, flamingo, switch, wires, rain, sky and all other sounds.
+Everything else is ours, made by the scripts in [tools/unreal](../tools/unreal/README.md): the houses, palms, flamingo, switch, wires, gloves, hand tools, rain, sky and all other sounds.

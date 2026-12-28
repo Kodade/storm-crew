@@ -25,6 +25,18 @@ public:
 	bool SetSwitch(AGridSwitch* Switch, bool bClosed);
 	bool TryToFix(AGridPart* Part);
 	void StopGenerator(AGridPart* House);
+
+	/** Clamp the grounds on. Returns false, and shocks the player, if it is live. */
+	bool HangGrounds(AGridPart* Part);
+	void TakeGrounds();
+	/** The part the grounds are on, or nothing if the player is carrying them. */
+	AGridPart* WhereGroundsAre() const;
+
+	/** The player has started doing something here. This can wake a neighbor with a generator. */
+	void WorkStartedOn(const AGridPart* Part);
+
+	/** Is it live because of a generator, and not the switch? */
+	bool IsLiveFromGenerator(const AGridPart* Part) const;
 	bool IsEverythingLit() const;
 
 	/** Put a line of speech on the player's screen. */
@@ -38,10 +50,19 @@ private:
 
 	TMap<TWeakObjectPtr<const AGridPart>, int> Numbers;
 
+	UPROPERTY()
+	TObjectPtr<AGridGrounds> Grounds;
+
+	UPROPERTY()
+	TArray<TObjectPtr<AGridGenerator>> StartingLater;
+
 	int NumberOf(const AGridPart* Part) const;
 	int AddPart(AGridPart* Part, int Depth);
 	void Show(const PowerGrid::FReport& Report);
 	void DarkenWhatLostPower();
+	void PutGroundsAway();
+	void StartGenerator(AGridGenerator* Generator);
+	void Shock(AGridPart* Part);
 	AGridGenerator* GeneratorAt(const AGridPart* House) const;
 	class AStormCrewCharacter* Player() const;
 };

@@ -26,6 +26,19 @@ enum class EGridFault : uint8
 	Shorted UMETA(ToolTip = "Something is touching the line. The nearest fuse or switch above it opens.")
 };
 
+/** What the player holds while doing a job. */
+UENUM(BlueprintType)
+enum class ECrewTool : uint8
+{
+	None,
+	Tester UMETA(ToolTip = "A long stick with a voltage tester on the end."),
+	Grounds UMETA(ToolTip = "Clamps and cable that tie a dead line to the earth."),
+	Saw,
+	FuseStick UMETA(ToolTip = "A long stick with a new fuse on the end."),
+	Hook UMETA(ToolTip = "A long stick with a hook on the end."),
+	Splicer UMETA(ToolTip = "Squeezes a sleeve over two wire ends to join them.")
+};
+
 UCLASS(Blueprintable)
 class STORMCREW_API AGridPart : public AActor
 {
@@ -56,6 +69,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
 	float Reach = 280.f;
 
+	/** What the player holds while fixing it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	ECrewTool FixedWith = ECrewTool::None;
+
+	/** How long the use key has to be held. 0 works at a touch. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	float WorkSeconds = 0.f;
+
+	/** What the grounds look like when they hang here. Empty means they cannot. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grounds")
+	TObjectPtr<class UStaticMesh> GroundsLook;
+
+	/** Where the grounds go in the level. This is the spot on the lawn. The mesh reaches up to the wire. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grounds")
+	FVector GroundsGoAt = FVector::ZeroVector;
+
 	/** What someone says once you have fixed it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player", meta = (MultiLine = true))
 	FText SaysWhenFixed;
@@ -73,6 +102,14 @@ public:
 	virtual bool CanUse() const;
 
 	virtual FText GetPrompt() const { return Prompt; }
+
+	/** Can the tester reach a line here? A tree that has come off the line is just a tree. */
+	UFUNCTION(BlueprintPure, Category = "Player")
+	bool CanTest() const;
+
+	/** Is there somewhere to clamp the grounds? This says nothing about whether it is safe. */
+	UFUNCTION(BlueprintPure, Category = "Player")
+	bool CanGround() const { return GroundsLook && CanTest(); }
 
 	UFUNCTION(BlueprintPure, Category = "Grid")
 	bool IsLit() const;
@@ -168,6 +205,25 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
 	TObjectPtr<AGridPart> House;
 
+	/** Leave empty and it is running when the game starts. Otherwise the neighbor starts it, once,
+	 *  a few seconds after the player first tests, grounds or works on this. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
+	TObjectPtr<AGridPart> StartsAfterWorkOn;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grid")
+	float StartsAfterSeconds = 6.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player", meta = (MultiLine = true))
+	FText SaysWhenItStarts;
+
+	/** The line was grounded, so it ran for a moment and quit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player", meta = (MultiLine = true))
+	FText SaysWhenItStalls;
+
+	/** It tried to start on a grounded line. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grid")
+	void Stall();
+
 	UFUNCTION(BlueprintPure, Category = "Grid")
 	bool IsRunning() const;
 
@@ -175,4 +231,25 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Grid")
 	void Stop();
+};
+
+/** The crew's one set of grounds. Place one in the level. It stays out of sight until it hangs on a line. */
+UCLASS(Blueprintable)
+class STORMCREW_API AGridGrounds : public AGridPart
+{
+	GENERATED_BODY()
+
+public:
+	/** The part they are clamped to. Empty while the player is carrying them. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grounds")
+	TObjectPtr<AGridPart> On;
+
+	virtual bool CanUse() const override { return !bBusy && On; }
+
+	/** Just clamped on. The actor has already moved to the right place. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grounds")
+	void Hang(class UStaticMesh* Look);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Grounds")
+	void ComeDown();
 };

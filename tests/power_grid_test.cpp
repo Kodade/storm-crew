@@ -243,6 +243,80 @@ static void NothingToRepairIsNotAShock()
 	CHECK(S.G.Repair(S.FuseA) == ERepair::NothingWrong);
 }
 
+static void GroundsLeftOnTheMainLineTripTheSwitch()
+{
+	FStreet S;
+	CHECK(S.G.Ground(S.MainLine));
+	FReport R = S.G.SetSwitch(S.Switch, true);
+	CHECK(!S.G[S.Switch].bClosed);
+	CHECK(R.Opened.size() == 1 && R.Opened[0].Device == S.Switch && R.Opened[0].Cause == S.MainLine);
+	S.G.Unground(S.MainLine);
+	S.G.SetSwitch(S.Switch, true);
+	CHECK(S.LitHouses() == 6);
+}
+
+static void GroundsLeftBelowAFuseBlowThatFuse()
+{
+	FStreet S;
+	CHECK(S.G.Ground(S.FuseB)); // Clamped to the bottom of the fuse, so the fuse itself protects it.
+	FReport R = S.G.SetSwitch(S.Switch, true);
+	CHECK(S.G[S.Switch].bClosed);
+	CHECK(!S.G[S.FuseB].bClosed);
+	CHECK(R.Opened.size() == 1 && R.Opened[0].Device == S.FuseB && R.Opened[0].Cause == S.FuseB);
+	CHECK(S.LitHouses() == 4);
+}
+
+static void GroundsCannotGoOnALiveLine()
+{
+	FStreet S;
+	S.G.SetSwitch(S.Switch, true);
+	CHECK(!S.G.Ground(S.MainLine));
+	CHECK(!S.G[S.MainLine].bGrounded);
+	CHECK(S.LitHouses() == 6);
+}
+
+static void AGeneratorCannotStartOnAGroundedLine()
+{
+	FStreet S;
+	S.G[S.SideLine].Fault = EFault::Shorted;
+	CHECK(S.G.Ground(S.SideLine));
+	FReport R = S.G.SetGenerator(S.House6, true);
+	CHECK(!S.G[S.House6].bGenerator);
+	CHECK(R.StalledGenerators.size() == 1 && R.StalledGenerators[0] == S.House6);
+	CHECK(R.RuinedGenerators.empty());
+	CHECK(!S.G.IsLive(S.SideLine));
+	CHECK(S.G.Repair(S.SideLine) == ERepair::Fixed);
+}
+
+static void AGeneratorStartingOnABareLineMakesItLive()
+{
+	FStreet S;
+	S.G[S.SideLine].Fault = EFault::Shorted;
+	CHECK(!S.G.IsLive(S.SideLine)); // Tested dead a moment ago.
+	S.G.SetGenerator(S.House6, true);
+	CHECK(S.G.Repair(S.SideLine) == ERepair::Shocked);
+}
+
+static void GroundsOnlyProtectWhatTheyAreConnectedTo()
+{
+	FStreet S;
+	S.G[S.SideFuse].bClosed = false;
+	CHECK(S.G.Ground(S.MainLine));
+	S.G.SetGenerator(S.House6, true); // On the other side of the blown fuse.
+	CHECK(S.G[S.House6].bGenerator);
+	CHECK(S.G.IsLive(S.SideLine));
+	CHECK(S.G.Repair(S.SideFuse) == ERepair::Shocked);
+}
+
+static void OneGroundCoversEveryLineJoinedToIt()
+{
+	FStreet S;
+	CHECK(S.G.Ground(S.MainLine));
+	FReport R = S.G.SetGenerator(S.House4, true); // Back through its own transformer and closed fuse.
+	CHECK(R.StalledGenerators.size() == 1);
+	CHECK(!S.G.IsLive(S.Wire2));
+}
+
 int main()
 {
 	HealthyStreetFollowsTheSwitch();
@@ -262,6 +336,13 @@ int main()
 	BrokenServiceWireKeepsAGeneratorOffTheLine();
 	RealPowerRuinsARunningGenerator();
 	NothingToRepairIsNotAShock();
+	GroundsLeftOnTheMainLineTripTheSwitch();
+	GroundsLeftBelowAFuseBlowThatFuse();
+	GroundsCannotGoOnALiveLine();
+	AGeneratorCannotStartOnAGroundedLine();
+	AGeneratorStartingOnABareLineMakesItLive();
+	GroundsOnlyProtectWhatTheyAreConnectedTo();
+	OneGroundCoversEveryLineJoinedToIt();
 	if (Failures) std::printf("power grid: %d checks failed\n", Failures);
 	else std::printf("power grid: ok\n");
 	return Failures ? 1 : 0;

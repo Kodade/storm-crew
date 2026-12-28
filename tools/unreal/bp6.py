@@ -35,7 +35,7 @@ async def sparks(b):
 b=await item("BP_GridItem",unreal.GridPart); await sparks(b); await b.dsl(SPARKE); await b.compile(); o.append(b.finish()); base=b.bp.generated_class()
 # ---- the fuse: the tube hangs down when it is blown
 b=await item("BP_Fuse",base,False); b.comp("Body",None,static_mesh=A("Town/SM_Fuse_Body")); quiet(b.comp("Tube",unreal.StaticMeshComponent,"Body",static_mesh=A("Town/SM_Fuse_Tube"),relative_location=V(14,0,-26))); b.comp("ArcLight",None,relative_location=V(20,0,20)); area(b,(42,48,52),(8,0,-10))
-b.defaults={"kind":K.FUSE,"reach":1150.0,"prompt":T("E   Put in a new fuse"),"SparkSound":A("Audio/S_Fuse_Pop"),"SparkBrightness":350000.0}
+b.defaults={"kind":K.FUSE,"reach":1150.0,"prompt":T("E   Hold to put in a new fuse"),"fixed_with":unreal.CrewTool.FUSE_STICK,"work_seconds":1.3,"SparkSound":A("Audio/S_Fuse_Pop"),"SparkBrightness":350000.0}
 await b.func("SetTube"); await b.timeline("TubeSwing"); await b.compile()
 await b.dsl('''
 (fn `SetTube` (params (Closed :type Float))
@@ -66,20 +66,19 @@ await b.dsl(f'''
     (`GameplayStatics.PlaySoundAtLocation` (`self.FallSound`) {HERE} :`VolumeMultiplier` 1.3 {ATT})
     (bind (_fd _tree _bounce) (`Timeline|Fall` :!via `PlayFromStart`
       (tracks :length 3.4
-        (float `Tree` (0.0 0.0) (1.25 0.0) (1.6 0.02) (2.0 0.10) (2.35 0.32) (2.6 0.68) (2.75 1.0) (2.88 0.965) (3.0 1.0) (3.4 1.0))
+        (float `Tree` (0.0 0.0) (0.15 0.0) (0.5 0.02) (0.9 0.10) (1.25 0.32) (1.5 0.68) (1.65 1.0) (1.78 0.965) (1.9 1.0) (3.4 1.0))
         (float `Bounce` (0.0 0.0) (0.25 0.02) (0.5 0.12) (0.75 0.45) (0.98 1.0) (1.22 0.80) (1.46 0.73) (1.72 0.81) (1.95 1.0) (2.1 0.93) (2.25 0.91) (2.4 0.94) (2.55 1.0) (2.72 0.975) (2.9 1.0) (3.4 1.0)))
       (:`Update` (`GridPart.Swing` (`self.StartedAt`) (`self.LandsAt`) (select `bool` (`self.bBounces`) :`false` _tree :`true` _bounce)))
       (:`Finished` (set `self.bBusy` false))))))
 '''); await b.compile(); o.append(b.finish())
 # ---- a wire on the ground
-b=await item("BP_BrokenWire",base,False); quiet(b.comp("Mended",unreal.StaticMeshComponent,visible=False)); area(b,(150,110,45),(0,0,20)); b.defaults={"kind":K.LINE,"starts_with":unreal.GridFault.BROKEN,"prompt":T("E   Splice the wire"),"SparkSound":A("Audio/S_Arc"),"SparkBrightness":160000.0}
+b=await item("BP_BrokenWire",base,False); quiet(b.comp("Mended",unreal.StaticMeshComponent,visible=False)); area(b,(150,110,45),(0,0,20)); b.defaults={"kind":K.LINE,"starts_with":unreal.GridFault.BROKEN,"prompt":T("E   Hold to splice the wire"),"fixed_with":unreal.CrewTool.SPLICER,"work_seconds":2.2,"SparkSound":A("Audio/S_Arc"),"SparkBrightness":160000.0}
 await b.compile(); await b.dsl('(event `SpitWhenLive` (`KismetSystemLibrary.PrintString` "x"))'); await b.compile(); await b.dsl(f'''
 (event `self.ReceiveBeginPlay` (`self.SpitWhenLive`))
 (event `SpitWhenLive` (`KismetSystemLibrary.Delay` (`KismetMathLibrary.RandomFloatInRange` 1.2 3.5)) (if (and (`GridPart.CanUse`) (`GridPart.IsLive`)) (`self.Spark`)) (`self.SpitWhenLive`))
 (event `self.Use`
   (if (`GridPart.TryToFix`)
     (`GameplayStatics.PlaySoundAtLocation` {SND("S_Splice")} {HERE} :`VolumeMultiplier` 1.2 {ATT})
-    (`KismetSystemLibrary.Delay` 1.25)
     (`SceneComponent.SetVisibility` :`self` (`self.Body`) :`bNewVisibility` false)
     (`SceneComponent.SetVisibility` :`self` (`self.Mended`) :`bNewVisibility` true)))
 '''); await b.compile(); o.append(b.finish())
@@ -87,9 +86,24 @@ await b.compile(); await b.dsl('(event `SpitWhenLive` (`KismetSystemLibrary.Prin
 b=await item("BP_Generator",unreal.GridGenerator); b.comp("Body",None,static_mesh=A("Props/SM_Generator")); b.comp("Engine",unreal.AudioComponent,sound=A("Audio/S_Generator_Loop"),attenuation_settings=A("Audio/SA_Street"),auto_activate=False,volume_multiplier=.8,relative_location=V(0,0,40)); area(b,(60,48,45),(0,0,40))
 b.defaults={"prompt":T("E   Shut off the generator")}; await sparks(b); b.defaults["SparkBrightness"]=250000.0
 await b.dsl(SPARKE+f'''
-(event `self.PowerOn` (`AudioComponent.FadeIn` :`self` (`self.Engine`) :`FadeInDuration` 0.3 :`FadeVolumeLevel` 1.0))
+(event `self.PowerOn`
+  (if (`KismetSystemLibrary.IsValid` (`self.StartsAfterWorkOn`))
+    (`GameplayStatics.PlaySoundAtLocation` {SND("S_Generator_Start")} {HERE} :`VolumeMultiplier` 1.6 {ATT})
+    (`AudioComponent.FadeIn` :`self` (`self.Engine`) :`FadeInDuration` 3.0 :`FadeVolumeLevel` 1.0)
+   (else (`AudioComponent.FadeIn` :`self` (`self.Engine`) :`FadeInDuration` 0.3 :`FadeVolumeLevel` 1.0))))
+(event `self.Stall` (`GameplayStatics.PlaySoundAtLocation` {SND("S_Generator_Stall")} {HERE} :`VolumeMultiplier` 1.6 {ATT}))
 (event `self.PowerOff` (`AudioComponent.FadeOut` :`self` (`self.Engine`) :`FadeOutDuration` 0.08 :`FadeVolumeLevel` 0.0) (`GameplayStatics.PlaySoundAtLocation` {SND("S_Generator_Stop")} {HERE} {ATT}))
 (event `self.Use` (`self.PowerOff`) (`GridGenerator.Stop`))
 (event `self.Blow` (`self.PowerOff`) (`self.Spark`))
+'''); await b.compile(); o.append(b.finish())
+# ---- your grounds
+b=await BP(call_tool,"BP_Grounds").create(unreal.GridGrounds); quiet(b.comp("Body",unreal.StaticMeshComponent,cast_shadow=False,affect_distance_field_lighting=False)); area(b,(45,45,85),(15,-32,90))
+b.defaults={"prompt":T("G   Take your grounds back"),"reach":420.0,"says_when_it_trips":T("Dispatch: It tripped. Your grounds are still on the line, aren't they?")}
+await b.compile(); await b.dsl(f'''
+(event `self.Hang` (params (Look))
+  (`StaticMeshComponent.SetStaticMesh` (`self.Body`) Look)
+  (`GameplayStatics.PlaySoundAtLocation` {SND("S_Ground_On")} {HERE} :`VolumeMultiplier` 1.2 {ATT}))
+(event `self.ComeDown`
+  (`GameplayStatics.PlaySoundAtLocation` {SND("S_Ground_Off")} {HERE} :`VolumeMultiplier` 1.1 {ATT}))
 '''); await b.compile(); o.append(b.finish())
 "\n".join(o)

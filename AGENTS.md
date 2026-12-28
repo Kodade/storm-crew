@@ -4,7 +4,7 @@ A free first-person game in Unreal Engine 5.9. The player is on a line crew rest
 
 ## Status
 
-M2 is built, 2026-12-27: power on `L_FirstStreet` runs from the switch through fuses, a side line and transformers to ten houses, and the storm has left six problems to find. Next is M3. The scripts that made the art are in `tools/unreal/`; read the README there before running one, because they overwrite hand edits.
+M3 is built, 2026-12-27: `L_FirstStreet` has six storm problems, and the player tests, grounds and repairs each one with tools in hand. Next is M4, the truck. The scripts that made the art are in `tools/unreal/`; read the README there before running one, because they overwrite hand edits.
 
 ## Commands
 
@@ -19,7 +19,7 @@ Open `StormCrew.uproject` in Unreal 5.9 on the Studio. See [setup](docs/SETUP.md
 ## Layout
 
 - `Source/StormCrew/PowerGridRules.h` is the only place the power rules live. It has no Unreal in it, and `tests/power_grid_test.cpp` tests it.
-- `Source/StormCrew/` holds the rest of the C++. C++ decides what happens. Blueprints decide what it looks and sounds like.
+- `Source/StormCrew/` holds the rest of the C++. C++ decides what happens. Blueprints decide what it looks and sounds like. The one exception is `PoseTool`, which does the arithmetic that points a tool at its target.
 - `Content/StormCrew/` holds everything we make.
 - `Content/Fab/` holds downloaded packs. It is ignored by Git. Never edit a pack in place. Copy what you change into `Content/StormCrew/`.
 - `Config/` holds project settings as text.

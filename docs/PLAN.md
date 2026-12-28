@@ -1,6 +1,6 @@
 # Build plan
 
-Planned 2026-12-26. M0, M1 and M2 are built.
+Planned 2026-12-26. M0 to M3 are built.
 
 ## Goal
 
@@ -37,7 +37,7 @@ Each milestone is one GitHub issue and one PR.
 
 ## Checks
 
-`scripts/accept.sh` checks the project file, settings, file storage and doc links, and tests the power rules. It cannot tell whether the game runs. With the project open in Unreal, `python3 tools/unreal/play.py` plays the street, including the mistakes, and checks what happens. Run it, and look at the level yourself, before every merge that touches `Content/` or `Config/`.
+`scripts/accept.sh` checks the project file, settings, file storage and doc links, and tests the power rules. It cannot tell whether the game runs. With the project open in Unreal, `python3 tools/unreal/play.py` plays the street, including the mistakes, and checks what happens. It takes about three minutes. Run it, and look at the level yourself, before every merge that touches `Content/` or `Config/`.
 
 ## Open questions
 
@@ -47,6 +47,7 @@ Each milestone is one GitHub issue and one PR.
 ## Decided
 
 - **C++ for the rules, Blueprints for looks** (M2, 2026-12-27). The power rules are plain C++ with no Unreal in them, so they are tested in a second and can move to another engine version. Blueprints play the sounds, lights and movement.
+- **Keys for the choices, not for the tools** (M3, 2026-12-27). E, T and G are fix, test and ground, and the right tool comes out by itself. Whether to test and ground is the interesting choice. Picking a chainsaw for a tree is not.
 - **Stay on Unreal 5.9.** Epic [reportedly](https://gamedev.net/news/unreal-engine-6-wont-include-blueprints-or-actor-gameplay-framework-r7329/) plans to drop Blueprints and Actors in Unreal 6 and expects AI tools to convert projects. Reports disagree on what happens to C++, and there is no release date. [Epic's post](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6) could not be opened by an agent, so read it before planning any move.
 
 ## Research behind this

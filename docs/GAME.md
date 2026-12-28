@@ -30,6 +30,17 @@ Example lines, to set the voice:
 
 You can skip step 2 to save time. Sometimes you get away with it.
 
+| Key | Does |
+|---|---|
+| E or click | Use it. Hold it down for repairs. Letting go early leaves the job undone |
+| T | Test the line. Red and beeping is live, green is dead |
+| G | Hang your grounds, or take them back. You have one set |
+| Shift, F | Jog, flashlight |
+
+![Cutting the palm off the line](images/m3-saw.jpg)
+
+**A test only tells you about now.** A neighbor can start a generator a few seconds later. **Grounds keep a line dead**: a generator that tries to feed a grounded line stalls. The cost is a walk back to collect them, because a switch thrown with the grounds still on will not hold.
+
 ## How power moves
 
 Power runs from the substation to the main line, then a side line, a transformer and finally a house. Fixing a house does nothing if the line feeding it is down, so the order you work in matters. This also gives the game its difficulty: one house, then a street, then a neighborhood.
@@ -48,6 +59,7 @@ A generator that is wired into a house pushes power back up the line, so a line 
 | Generator wired into the house | House 4 | Makes the fuse on pole 3 live from below |
 | Blown fuse | Pole 4 | Houses 6 to 10 stay dark |
 | Trampoline on the side line | Between poles 4 and 5 | Blows the new fuse on pole 4 again |
+| A second generator | House 7 | Starts five seconds after you first test, ground or work on the trampoline |
 
 ## What goes wrong
 

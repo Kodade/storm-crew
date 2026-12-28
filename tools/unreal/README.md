@@ -21,7 +21,8 @@ python3 py.py street.py
 | `mats.py`, `art2.py` | Materials, rain, storm sky, flamingo |
 | `houses.py`, `props.py` | Houses, palms, mailbox, fence, switch |
 | `gridprops.py` | Fuses, trampoline, sparks, and the sounds from `make_sounds_grid.py` |
-| `make_sounds.py`, `make_sounds_grid.py` | Sounds |
+| `handtools.py` | Gloves, tools and grounds, and the sounds from `make_sounds_tools.py`. Run it before `bp5.py` |
+| `make_sounds.py`, `make_sounds_grid.py`, `make_sounds_tools.py` | Sounds |
 | `bp1.py` to `bp6.py` | Blueprints, in this order: things that light up, houses and lamps, the switch and storm, controls, the lineman, faults and repairs |
 | `street.py` | The level `L_FirstStreet`, including what feeds what and what is broken |
 | `pon.py`, `poff.py` | Light or darken the street in the editor, for looking only |

@@ -37,17 +37,16 @@ void UPowerGridSubsystem::OnWorldBeginPlay(UWorld& World)
 	for (TActorIterator<AGridPart> It(&World); It; ++It)
 	{
 		if (It->Kind != EGridKind::None) AddPart(*It, 0);
+		if (AGridGrounds* G = Cast<AGridGrounds>(*It)) Grounds = G;
 	}
+	PutGroundsAway();
 	// Wait a tick, so every part has finished its own Begin Play before generators light their houses.
 	World.GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, &World]
 	{
 		for (TActorIterator<AGridGenerator> It(&World); It; ++It)
 		{
-			const int House = NumberOf(It->House);
-			if (House == INDEX_NONE) continue;
-			Rules.SetGenerator(House, true);
-			It->PowerOn();
-			It->House->PowerOn();
+			if (It->StartsAfterWorkOn) StartingLater.Add(*It);
+			else StartGenerator(*It);
 		}
 	}));
 }
@@ -121,15 +120,13 @@ bool UPowerGridSubsystem::TryToFix(AGridPart* Part)
 {
 	const int N = NumberOf(Part);
 	if (N == INDEX_NONE) return false;
-	const bool bFromGenerator = Rules.IsBackfed(N) || Rules.IsBackfed(Rules[N].FedBy);
 	switch (Rules.Repair(N))
 	{
 	case PowerGrid::ERepair::Fixed:
 		Say(Part->SaysWhenFixed);
 		return true;
 	case PowerGrid::ERepair::Shocked:
-		Part->Spark();
-		if (AStormCrewCharacter* P = Player()) P->Shock(bFromGenerator);
+		Shock(Part);
 		return false;
 	default:
 		return false;
@@ -144,6 +141,84 @@ void UPowerGridSubsystem::StopGenerator(AGridPart* House)
 	DarkenWhatLostPower();
 }
 
+void UPowerGridSubsystem::StartGenerator(AGridGenerator* Generator)
+{
+	const int House = NumberOf(Generator->House);
+	if (House == INDEX_NONE || Rules.IsLit(House)) return; // Nobody starts one with the lights on.
+	const PowerGrid::FReport Report = Rules.SetGenerator(House, true);
+	if (Report.StalledGenerators.empty())
+	{
+		Generator->PowerOn();
+		Generator->House->PowerOn();
+		Say(Generator->SaysWhenItStarts);
+	}
+	else
+	{
+		Generator->Stall();
+		Generator->House->FlashOnce();
+		Say(Generator->SaysWhenItStalls);
+	}
+}
+
+void UPowerGridSubsystem::WorkStartedOn(const AGridPart* Part)
+{
+	for (int I = StartingLater.Num() - 1; I >= 0; --I)
+	{
+		AGridGenerator* Generator = StartingLater[I];
+		if (Generator->StartsAfterWorkOn != Part) continue;
+		StartingLater.RemoveAt(I);
+		FTimerHandle Unused;
+		GetWorld()->GetTimerManager().SetTimer(Unused, FTimerDelegate::CreateWeakLambda(this, [this, Generator] { StartGenerator(Generator); }), Generator->StartsAfterSeconds, false);
+	}
+}
+
+bool UPowerGridSubsystem::HangGrounds(AGridPart* Part)
+{
+	const int N = NumberOf(Part);
+	if (N == INDEX_NONE || !Grounds || Grounds->On) return false;
+	if (!Rules.Ground(N))
+	{
+		Shock(Part);
+		return false;
+	}
+	Grounds->On = Part;
+	Grounds->SetActorLocation(Part->GroundsGoAt);
+	Grounds->Hang(Part->GroundsLook);
+	return true;
+}
+
+void UPowerGridSubsystem::TakeGrounds()
+{
+	if (!Grounds || !Grounds->On) return;
+	Rules.Unground(NumberOf(Grounds->On));
+	Grounds->On = nullptr;
+	Grounds->ComeDown();
+	PutGroundsAway();
+}
+
+// Under the street, where the player cannot look at them.
+void UPowerGridSubsystem::PutGroundsAway()
+{
+	if (Grounds) Grounds->SetActorLocation(FVector(0, 0, -5000));
+}
+
+AGridPart* UPowerGridSubsystem::WhereGroundsAre() const
+{
+	return Grounds ? Grounds->On : nullptr;
+}
+
+bool UPowerGridSubsystem::IsLiveFromGenerator(const AGridPart* Part) const
+{
+	const int N = NumberOf(Part);
+	return N != INDEX_NONE && (Rules.IsBackfed(N) || Rules.IsBackfed(Rules[N].FedBy));
+}
+
+void UPowerGridSubsystem::Shock(AGridPart* Part)
+{
+	Part->Spark();
+	if (AStormCrewCharacter* P = Player()) P->Shock(IsLiveFromGenerator(Part));
+}
+
 void UPowerGridSubsystem::Show(const PowerGrid::FReport& Report)
 {
 	for (const int Load : Report.Flashed) Parts[Load]->FlashOnce();
@@ -151,7 +226,7 @@ void UPowerGridSubsystem::Show(const PowerGrid::FReport& Report)
 	{
 		Parts[Opened.Device]->Blow();
 		Parts[Opened.Cause]->Spark();
-		Say(Parts[Opened.Cause]->SaysWhenItTrips);
+		Say(Rules[Opened.Cause].bGrounded && Grounds ? Grounds->SaysWhenItTrips : Parts[Opened.Cause]->SaysWhenItTrips);
 	}
 	for (const int House : Report.RuinedGenerators)
 	{

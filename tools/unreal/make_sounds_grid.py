@@ -23,20 +23,17 @@ for s,g in((.52,.35),(.68,.2),(.80,.12)): at(p,ring([900,1530,2700],[.05,.04,.02
 save("S_Fuse_Pop",np.tanh(p),.9)
 # A new fuse snapping home: slide, then a hard porcelain-and-brass clack
 c=blank(.9); at(c,f(noise(.28),"band",[1200,5000])*np.sin(np.pi*t(.28)/.28)*.35,0); at(c,ring([1250,2140,3650,5200],[.07,.05,.03,.02],.4),.28,1); at(c,np.sin(2*np.pi*130*t(.12))*np.exp(-t(.12)*40),.28,1.1); at(c,f(noise(.03),"high",1500)*np.exp(-t(.03)*150),.28,.8); save("S_Fuse_In",c,.75)
-# Chainsaw bite, wood cracking, then a palm hitting wet ground
-w=blank(4.6); ph=2*np.pi*np.cumsum(np.interp(t(1.35),[0,.25,1.1,1.35],[70,135,118,60]))/SR; saw=signal.sawtooth(ph)+.6*signal.sawtooth(2.01*ph)+.5*noise(1.35); at(w,f(saw,"band",[110,4200])*np.interp(t(1.35),[0,.08,1.2,1.35],[0,1,.9,0]),0,.55)
-for _ in range(34): s=1.15+rng.beta(1.6,2)*1.3; at(w,f(noise(.05),"band",[300,3200])*np.exp(-t(.05)*rng.uniform(70,160)),s,rng.uniform(.5,1.6))
-at(w,f(noise(1.0),"band",[700,6000])*t(1.0)**2,1.7,.5); at(w,np.sin(2*np.pi*(44*t(.7)+8*(1-np.exp(-t(.7)*20))))*np.exp(-t(.7)*7),2.72,3); at(w,f(noise(1.4),"low",700)*np.exp(-t(1.4)*5),2.72,1.8); at(w,f(noise(1.2),"band",[1800,8000])*np.exp(-((t(1.2)-.12)/.2)**2),2.75,.7); save("S_Palm_Fall",np.tanh(w*.8),.9)
+# Wood cracking, then a palm hitting wet ground
+w=blank(3.5)
+for _ in range(34): s=.05+rng.beta(1.6,2)*1.3; at(w,f(noise(.05),"band",[300,3200])*np.exp(-t(.05)*rng.uniform(70,160)),s,rng.uniform(.5,1.6))
+at(w,f(noise(1.0),"band",[700,6000])*t(1.0)**2,.6,.5); at(w,np.sin(2*np.pi*(44*t(.7)+8*(1-np.exp(-t(.7)*20))))*np.exp(-t(.7)*7),1.62,3); at(w,f(noise(1.4),"low",700)*np.exp(-t(1.4)*5),1.62,1.8); at(w,f(noise(1.2),"band",[1800,8000])*np.exp(-((t(1.2)-.12)/.2)**2),1.65,.7); save("S_Palm_Fall",np.tanh(w*.8),.9)
 # A trampoline coming down. It is allowed to be funny.
 m=blank(4.2); at(m,f(noise(.5),"band",[300,2500])*np.sin(np.pi*t(.5)/.5),0,.35)
 def boing(hz,s,d): x=t(s); return (np.sin(2*np.pi*np.cumsum(hz*(1+.35*np.exp(-x*9)*np.sin(2*np.pi*11*x)))/SR)+.4*np.sin(2*np.pi*np.cumsum(2.7*hz*(1+.2*np.exp(-x*7)*np.sin(2*np.pi*13*x)))/SR))*np.exp(-x/d)
 for s,g,h in((.98,1,92),(1.95,.62,110),(2.55,.35,128),(2.9,.2,140)): at(m,ring([173,291,466,812,1377,2290],[.5,.42,.3,.2,.12,.07],1.5),s,.6*g); at(m,boing(h,1.2,.42),s,.8*g); at(m,f(noise(.2),"low",600)*np.exp(-t(.2)*28),s,1.6*g)
 save("S_Trampoline_Fall",np.tanh(m*.8),.85)
-# Splicing a wire: two ratchet squeezes and a snap
-q=blank(1.7)
-for b0 in(.0,.6):
-    for k in range(7): at(q,ring([1500+60*k,2900,4800],[.012,.01,.006],.05),b0+.055*k,.7)
-at(q,ring([420,980,1760],[.08,.06,.04],.3),1.25,1); at(q,np.sin(2*np.pi*95*t(.15))*np.exp(-t(.15)*30),1.25,1.2); save("S_Splice",q,.7)
+# The splice closing for good
+q=blank(.6); at(q,ring([420,980,1760],[.08,.06,.04],.3),.02,1); at(q,np.sin(2*np.pi*95*t(.15))*np.exp(-t(.15)*30),.02,1.2); save("S_Splice",q,.7)
 # A small generator: one-cylinder putter
 L=4.0; g=blank(L); n=int(L*26)
 for k in range(n): at(g,(np.sin(2*np.pi*78*t(.05))+.6*f(noise(.05),"band",[150,1900]))*np.exp(-t(.05)*75),k/26,1+.18*np.sin(2*np.pi*k/n*6)+.12*(k%2))

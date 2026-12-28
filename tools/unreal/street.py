@@ -67,6 +67,8 @@ def part(o,x,y,z,name,fed=None,yaw=0,**props):
     return a
 def fuse(n,fed,**k): x,y=poles[n-1]; a=part(B("BP_Fuse"),x-46,y-46,655,f"Fuse on pole {n}",fed,-150,**k); a.set_actor_scale3d(V(1.7,1.7,1.7)); a.rerun_construction_scripts() if hasattr(a,"rerun_construction_scripts") else None; return a
 def can(n,fed): return part(B("BP_GridItem"),poles[n-1][0],poles[n-1][1],600,f"Transformer on pole {n}",fed,kind=K.TRANSFORMER)
+HIGH,LOW=A("Tools/SM_Grounds_High"),A("Tools/SM_Grounds_Pole")
+def grounds(a,mesh,x,y): a.set_editor_property("grounds_look",mesh); a.set_editor_property("grounds_go_at",V(x,y,5))
 def turn(ax,ay,deg,yaw): # stand something up facing yaw, then tip it over towards (ax, ay)
     best=None
     for sg in(1,-1):
@@ -76,11 +78,11 @@ def turn(ax,ay,deg,yaw): # stand something up facing yaw, then tip it over towar
 def lands(a,x,y,z,rot,sc=1): a.set_editor_property("LandsAt",unreal.Transform(V(x,y,z),rot,V(sc,sc,sc)))
 sw.set_editor_property("says_when_all_lit",T("Dispatch: Every meter on that street just answered. Good work. Don't get comfortable.")); sw.set_editor_property("says_when_some_lit",T("Dispatch: Some of them are back. The rest are calling me."))
 fuseA=fuse(2,sw); canA=can(2,fuseA)
-palm=part(B("BP_OnTheLine"),3650,905,0,"Palm on the main line",sw,reach=330.0,prompt=T("E   Cut the palm off the line"),says_when_fixed=T("Neighbor: I've been meaning to trim that."),says_when_it_trips=T("Dispatch: It tripped. Caller says a palm tree on your street just lit up blue."))
+palm=part(B("BP_OnTheLine"),3650,905,0,"Palm on the main line",sw,reach=270.0,fixed_with=unreal.CrewTool.SAW,work_seconds=3.0,prompt=T("E   Hold to cut the palm off the line"),says_when_fixed=T("Neighbor: I've been meaning to trim that."),says_when_it_trips=T("Dispatch: It tripped. Caller says a palm tree on your street just lit up blue."))
 palm.set_actor_rotation(turn(0,-1,19,180),False); palm.set_actor_scale3d(V(1.22,1.22,1.22)); lands(palm,3650,905,22,turn(-.86,.5,86,180),1.22)
 fuseB=fuse(3,palm,starts_open=True,says_when_fixed=T("Dispatch: Copy, new fuse on pole three.")); canB=can(3,fuseB)
 fuseC=fuse(4,palm,starts_open=True,says_when_fixed=T("Dispatch: Copy, new fuse on pole four. Did you find out why it blew?"))
-tramp=part(B("BP_OnTheLine"),9250,470,835,"Trampoline on the side line",fuseC,reach=1500.0,prompt=T("E   Pull down the trampoline"),says_when_fixed=T("Dispatch: I've called every house on that street. Nobody owns a trampoline."),says_when_it_trips=T("Dispatch: Pole four just blew its fuse again. Something is still on that side line."),bBounces=True,FallSound=A("Audio/S_Trampoline_Fall"))
+tramp=part(B("BP_OnTheLine"),9250,470,835,"Trampoline on the side line",fuseC,reach=1500.0,fixed_with=unreal.CrewTool.HOOK,work_seconds=1.8,prompt=T("E   Hold to pull down the trampoline"),says_when_fixed=T("Dispatch: I've called every house on that street. Nobody owns a trampoline."),says_when_it_trips=T("Dispatch: Pole four just blew its fuse again. Something is still on that side line."),bBounces=True,FallSound=A("Audio/S_Trampoline_Fall"))
 tramp.set_actor_rotation(Rt(-14,25,58),False); lands(tramp,9190,70,77,Rt(0,70))
 canC=can(4,tramp); canD=can(5,tramp)
 def palmparts(a,mesh,area,ext,arc):
@@ -107,7 +109,11 @@ for c in wire2.get_components_by_class(unreal.StaticMeshComponent):
     if c.get_name() in("Body","Mended"): c.set_static_mesh(down if c.get_name()=="Body" else mended); c.set_editor_property("cast_shadow",False)
 wire2.get_component_by_class(unreal.PointLightComponent).set_relative_location(V(px-345-WX,py-520-WY,24),False,False)
 gen=part(B("BP_Generator"),4900+230,-(FR-90),7,"House 4's generator",None,12,reach=280.0,house=houses[3],says_when_fixed=T("Neighbor: I wired it up myself. Watched a video."),says_when_it_trips=T("Neighbor: My generator just caught fire. Is that you?"))
-cord=Mesh(); cord.tube("cord",smooth([(5112,-1172,34),(5085,-1190,12),(5030,-1172,8),(4985,-1205,9),(5010,-1228,30),(5012,-1243,92)]),1.5,6); cord.save("/Game/StormCrew/Town/SM_Generator_Cord",{"cord":"/Game/StormCrew/Materials/MI_Orange_Cord"}); put(A("Town/SM_Generator_Cord"),0,0,0,0,1,"Grid","Generator cord")
+gen7=part(B("BP_Generator"),8700-230,FR-90,7,"House 7's generator",None,192,reach=280.0,house=houses[6],starts_after_work_on=tramp,starts_after_seconds=5.0,says_when_it_starts=T("Neighbor: Got the generator going! You're welcome!"),says_when_it_stalls=T("Neighbor: It ran for one second and quit. Is that you?"),says_when_fixed=T("Neighbor: Fine. I was only charging the leaf blower."),says_when_it_trips=T("Neighbor: Something in my yard just went bang. Not the car. The other thing."))
+part(B("BP_Grounds"),0,0,-5000,"Your grounds")
+for a,n in((fuseA,2),(fuseB,3),(fuseC,4)): grounds(a,LOW,poles[n-1][0]-67,poles[n-1][1]-58)
+grounds(palm,HIGH,poles[1][0]+450,450); grounds(tramp,HIGH,poles[3][0]+450,450); grounds(wire2,LOW,poles[1][0]+22,poles[1][1]-18)
+cord=Mesh(); cord.tube("cord",smooth([(5112,-1172,34),(5085,-1190,12),(5030,-1172,8),(4985,-1205,9),(5010,-1228,30),(5012,-1243,92)]),1.5,6); cord.save("/Game/StormCrew/Town/SM_Generator_Cord",{"cord":"/Game/StormCrew/Materials/MI_Orange_Cord"}); put(A("Town/SM_Generator_Cord"),0,0,0,0,1,"Grid","Generator cord"); put(A("Town/SM_Generator_Cord"),8700+4900,0,0,180,1,"Grid","Generator cord")
 for feeder,things in((canA,[houses[0],houses[2],lights[0],lights[1]]),(wire2,[houses[1],fl]),(canB,[houses[3],houses[4],lights[2]]),(canC,[houses[5],houses[6],lights[3]]),(canD,[houses[7],houses[8],houses[9],lights[4],lights[5]])):
     for a in things: a.set_editor_property("fed_by",feeder)
 # ---- palms, shrubs, grass and what the storm left behind

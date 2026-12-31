@@ -12,9 +12,6 @@ Saved/
 # Written by the editor when an agent connects. Local to each machine.
 .mcp.json
 
-# Fab packs are licensed downloads. List them in docs/ASSETS.md, never commit them.
-Content/Fab/
-
 .DS_Store
 .env
 

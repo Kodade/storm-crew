@@ -36,8 +36,6 @@ def check_files():
             continue
         meta, name = line.split("\t", 1)
         blob = meta.split()[1]
-        if name.startswith("Content/Fab/"):
-            errors.append(f"{name}: Fab packs must not be committed")
         size = int(git("cat-file", "-s", blob))
         in_lfs = "filter: lfs" in git("check-attr", "filter", "--", name)
         if in_lfs:

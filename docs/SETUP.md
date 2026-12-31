@@ -34,8 +34,6 @@ Do this once after cloning, and again whenever a file in `Source/` changes. Quit
 
 Unreal MCP lets an agent such as Claude work in the open editor. It is [experimental](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), and it works on the Studio. On 5.9.0 it started with the editor at `http://127.0.0.1:8000/mcp`, reachable only from the same machine, with no settings changed. If you quit Unreal and reopen it straight away, port 8000 can still be busy and the connection does not start. Wait half a minute.
 
-**Before using it, turn off model training in the agent's account.** Unreal's license (section 6(e)) covers the data this connection sends, and makes you responsible for keeping it out of AI training. For Claude, that is [Privacy settings](https://claude.ai/settings/data-privacy-controls).
-
 1. Open the project in Unreal.
 2. In **Edit > Editor Preferences > Agentic Workflows > Model Context Protocol**, click **Generate Client Config**.
 3. Start `claude` from the repo folder on the same machine.

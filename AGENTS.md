@@ -21,7 +21,7 @@ Open `StormCrew.uproject` in Unreal 5.9 on the Studio. See [setup](docs/SETUP.md
 - `Source/StormCrew/PowerGridRules.h` is the only place the power rules live. It has no Unreal in it, and `tests/power_grid_test.cpp` tests it.
 - `Source/StormCrew/` holds the rest of the C++. C++ decides what happens. Blueprints decide what it looks and sounds like. The one exception is `PoseTool`, which does the arithmetic that points a tool at its target.
 - `Content/StormCrew/` holds everything we make.
-- `Content/Fab/` holds downloaded packs. It is ignored by Git. Never edit a pack in place. Copy what you change into `Content/StormCrew/`.
+- `Content/Fab/` holds downloaded packs. Never edit a pack in place. Copy what you change into `Content/StormCrew/`.
 - `Config/` holds project settings as text.
 
 ## Rules
